@@ -1,0 +1,82 @@
+#!/bin/bash
+# L3250 Reset — Finder-Starter.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+APPDIR="$(cd "$HERE/../.." && pwd)"
+RES="$APPDIR/Contents/Resources"
+SUPPORT="${HOME}/Library/Application Support/L3250Reset"
+PYROOT="$SUPPORT/python"
+LOG="$SUPPORT/launcher.log"
+mkdir -p "$SUPPORT"
+
+xattr -dr com.apple.quarantine "$APPDIR" 2>/dev/null || true
+xattr -cr "$APPDIR" 2>/dev/null || true
+
+ARCH="$(uname -m)"
+case "$ARCH" in
+  arm64)  PYREL="aarch64-apple-darwin"; LIBARCH="arm64" ;;
+  x86_64) PYREL="x86_64-apple-darwin";  LIBARCH="x86_64" ;;
+  *)
+    osascript -e 'display dialog "Intel or Apple Silicon Macs only. / Nur Intel- oder Apple-Silicon-Macs." with title "Epson Reset" buttons {"OK"} default button 1' >/dev/null
+    exit 1
+    ;;
+esac
+
+export L3250_LIBUSB="$RES/lib/$LIBARCH/libusb-1.0.dylib"
+export L3250_YES=1
+export PYTHONPATH="$RES/vendor:${PYTHONPATH:-}"
+export DYLD_FALLBACK_LIBRARY_PATH="$RES/lib/$LIBARCH:${DYLD_FALLBACK_LIBRARY_PATH:-}"
+export PYTHONUNBUFFERED=1
+
+PYURL="https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14+20260901-${PYREL}-install_only_stripped.tar.gz"
+
+notify() {
+  osascript -e "display notification \"$1\" with title \"L3250 Reset\"" >/dev/null 2>&1 || true
+}
+
+fail() {
+  osascript -e "display dialog \"$1\" with title \"L3250 Reset\" buttons {\"OK\"} default button 1" >/dev/null 2>&1 || true
+  echo "$1" >> "$LOG"
+  exit 1
+}
+
+usable_python() {
+  local py="${1:-}"
+  [[ -n "$py" && -e "$py" ]] || return 1
+  "$py" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1
+}
+
+download_python() {
+  notify "Loading Python runtime (~25 MB, once) … / Lade Python-Laufzeit …"
+  TMP="$SUPPORT/tmp"
+  rm -rf "$TMP"
+  mkdir -p "$TMP"
+  if ! curl -fL --retry 3 --retry-delay 2 "$PYURL" -o "$TMP/python.tgz" >>"$LOG" 2>&1; then
+    fail "Runtime download failed / Download der Laufzeit fehlgeschlagen. Check the internet, or install Python 3.9+ (python.org / Homebrew) and start the app again."
+  fi
+  tar -xzf "$TMP/python.tgz" -C "$TMP" >>"$LOG" 2>&1 || fail "Runtime archive damaged / Laufzeit-Archiv kaputt."
+  rm -rf "$PYROOT"
+  [[ -d "$TMP/python" ]] || fail "Unexpected archive layout / Unerwartetes Archiv-Format."
+  mv "$TMP/python" "$PYROOT"
+  rm -rf "$TMP"
+  xattr -cr "$PYROOT" 2>/dev/null || true
+}
+
+PY=""
+if usable_python "$PYROOT/bin/python3"; then
+  PY="$PYROOT/bin/python3"
+elif usable_python "$(command -v python3 2>/dev/null || true)"; then
+  PY="$(command -v python3)"
+elif usable_python /opt/homebrew/bin/python3; then
+  PY=/opt/homebrew/bin/python3
+elif usable_python /usr/local/bin/python3; then
+  PY=/usr/local/bin/python3
+else
+  download_python
+  PY="$PYROOT/bin/python3"
+  usable_python "$PY" || fail "Python runtime will not start / Python-Laufzeit startet nicht. Log: $LOG"
+fi
+
+cd "$RES"
+exec "$PY" "$RES/app.py"

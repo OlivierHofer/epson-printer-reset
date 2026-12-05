@@ -1,0 +1,2 @@
+# Optional when you already use the vendored copy in vendor/
+pyusb>=1.2.1,<2

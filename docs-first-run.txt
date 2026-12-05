@@ -1,0 +1,33 @@
+Epson Printer Reset for macOS (L3250 / L3251 / L121 / L4160)
+============================================================
+
+Deutsch / English — pick the language when the app starts.
+
+1. Double-click “Epson Printer Reset.dmg”. A window with the app appears.
+2. FIRST LAUNCH: right-click “L3250 Reset” → Open → Open.
+   Gatekeeper may say the app is unsigned — that is expected. Choose Open.
+3. Choose Deutsch or English, then the model:
+   L3250 (also L1210), L3251, L121 (also L120), or L4160 (also L4150).
+4. Then “Show counters” / „Zähler anzeigen“ or Reset. Printer on USB.
+5. On the L4160: allow the macOS password if asked. CUPS otherwise holds the port.
+
+If the .dmg will not open: use the ZIP. Unzip, then right-click the app → Open.
+
+Python 3.9+ (python.org or Homebrew) speeds up the first launch.
+
+Before the first reset: copy keys.example.json to ~/.config/epson-printer-reset/keys.json and fill in the keys for your model. The program does not ship with printer keys.
+
+The reset does not empty the sponges.
+
+---
+
+1. „Epson Printer Reset.dmg“ doppelklicken. Es erscheint ein Fenster mit der App.
+2. ERSTER START: Rechtsklick auf „L3250 Reset“ → Öffnen → Öffnen.
+   Gatekeeper warnt, weil die App nicht signiert ist — Öffnen wählen.
+3. Sprache wählen, dann Modell.
+4. Dann „Zähler anzeigen“ oder „Reset“. Drucker per USB.
+5. Beim L4160: macOS-Passwort erlauben, wenn gefragt.
+
+Vor dem ersten Reset: keys.example.json nach ~/.config/epson-printer-reset/keys.json kopieren und die Schlüssel für Ihr Modell eintragen. Das Programm enthält keine Druckerschlüssel.
+
+Wenn die DMG nicht aufgeht: ZIP entpacken, App per Rechtsklick → Öffnen starten.

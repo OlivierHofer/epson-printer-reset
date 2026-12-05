@@ -1,0 +1,19 @@
+{
+  "_comment": "Copy this file to keys.json next to l3250_reset.py, or to ~/.config/epson-printer-reset/keys.json, then replace the placeholders. rkey is a 16-bit value written as two hex bytes, most significant byte first (for example 00 00), or as 0x0000. write_keys are 8-character ASCII strings, or 8 hex bytes. L3251 uses the L3250 block if it has no own entry. This file is an example only — do not put real keys in the repository.",
+  "L3250": {
+    "rkey": "00 00",
+    "write_keys": ["XXXXXXXX"]
+  },
+  "L3251": {
+    "rkey": "00 00",
+    "write_keys": ["XXXXXXXX"]
+  },
+  "L121": {
+    "rkey": "00 00",
+    "write_keys": ["XXXXXXXX"]
+  },
+  "L4160": {
+    "rkey": "00 00",
+    "write_keys": ["XXXXXXXX"]
+  }
+}
